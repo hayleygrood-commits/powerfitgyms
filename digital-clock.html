@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Fit Gym IndexedDB Member Management</title>
+    <script>
+        // Open IndexedDB
+        let db;
+        const request = indexedDB.open('PowerFitGym', 1);
+
+        request.onupgradeneeded = function(event) {
+            db = event.target.result;
+            const objectStore = db.createObjectStore('members', { keyPath: 'id' });
+            objectStore.createIndex('name', 'name', { unique: false });
+        };
+
+        request.onsuccess = function(event) {
+            db = event.target.result;
+            console.log('Database opened successfully');
+        };
+
+        request.onerror = function(event) {
+            console.error('Database error:', event.target.error);
+        };
+
+        // Function to add a member
+        function addMember(member) {
+            const transaction = db.transaction(['members'], 'readwrite');
+            const objectStore = transaction.objectStore('members');
+            const request = objectStore.add(member);
+            request.onsuccess = function() {
+                console.log('Member added:', member);
+            };
+        }
+
+        // Function to get all members
+        function getMembers() {
+            const transaction = db.transaction(['members'], 'readonly');
+            const objectStore = transaction.objectStore('members');
+            const request = objectStore.getAll();
+            request.onsuccess = function() {
+                console.log('Members:', request.result);
+            };
+        }
+    </script>
+</head>
+<body>
+    <h1>Power Fit Gym IndexedDB Member Management</h1>
+    <button onclick="getMembers()">Get Members</button>
+    <script>
+        // Sample member data
+        const sampleMember = { id: 1, name: 'John Doe', age: 30 };
+        addMember(sampleMember);
+    </script>
+</body>
+</html>
